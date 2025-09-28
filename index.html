@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figurative Language Learning Platform</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Mode Toggle Styles */
+        .mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(45deg, #4ecdc4, #45b7d1);
+            border-color: #4ecdc4;
+        }
+
+        .toggle-btn:hover {
+            border-color: #4ecdc4;
+        }
+
+        /* Password Protection Styles */
+        .password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #333;
+        }
+
+        .password-modal h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .password-modal p {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .password-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .password-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .password-error {
+            color: #e53e3e;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .password-attempts {
+            color: #f56565;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* Student Mode Styles */
+        .student-mode {
+            display: block;
+        }
+
+        .teacher-mode {
+            display: none;
+        }
+
+        /* Teacher Dashboard Styles */
+        .teacher-mode.active {
+            display: block;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .teacher-mode .container {
+            max-width: 1400px;
+        }
+
+        .teacher-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            color: #4a5568;
+        }
+
+        .teacher-header h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .teacher-header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            color: #333;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .student-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            transition: background-color 0.3s ease;
+        }
+
+        .student-item:hover {
+            background-color: #f7fafc;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .teacher-progress-bar {
+            width: 100px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .teacher-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            transition: width 0.3s ease;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-playing {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+
+        .status-completed {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .status-stuck {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .teacher-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .teacher-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .teacher-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .teacher-btn-secondary {
+            background: linear-gradient(135deg, #4fd1c7, #06b6d4);
+        }
+
+        .teacher-btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .analytics-chart {
+            height: 200px;
+            background: #f7fafc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            height: 150px;
+        }
+
+        .chart-bar {
+            width: 40px;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        .assignment-creator {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .notification {
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            color: #333;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Student Mode Styles (Original) */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4ecdc4, #45b7d1);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .room {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .room.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .puzzle {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #4ecdc4;
+        }
+
+        .puzzle h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #4ecdc4;
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4ecdc4, #45b7d1);
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hint {
+            background: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .final-room {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .name-entry-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px auto;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .name-entry-card h2 {
+            color: #4ecdc4;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .entry-note {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .student-info-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .student-info-bar span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trophy {
+            font-size: 4rem;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .clue-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px dashed #4ecdc4;
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .container { padding: 10px; }
+            .room { padding: 20px; }
+            .options { grid-template-columns: 1fr; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .teacher-controls { flex-direction: column; }
+            .mode-toggle { 
+                position: relative; 
+                top: 0; 
+                right: 0; 
+                margin-bottom: 20px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Protection Overlay -->
+    <div class="password-overlay" id="password-overlay">
+        <div class="password-modal">
+            <h2>🔒 Teacher Access</h2>
+            <p>Please enter the teacher password to access the dashboard:</p>
+            <input type="password" class="password-input" id="password-input" placeholder="Enter password..." maxlength="50">
+            <button class="password-btn" onclick="checkPassword()">Access Dashboard</button>
+            <div class="password-error" id="password-error">
+                ❌ Incorrect password. Please try again.
+            </div>
+            <div class="password-attempts" id="password-attempts"></div>
+        </div>
+    </div>
+
+    <!-- Mode Toggle -->
+    <div class="mode-toggle">
+        <button class="toggle-btn active" onclick="switchMode('student')">🎮 Student</button>
+        <button class="toggle-btn" onclick="switchMode('teacher')">👩‍🏫 Teacher</button>
+    </div>
+
+    <!-- Student Mode -->
+    <div class="student-mode" id="student-mode">
+        <!-- Student Name Entry Screen -->
+        <div class="student-entry" id="student-entry">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">🔐 Figurative Language Escape Room 🔐</h1>
+                    <p>Welcome, young writers! Before you enter the Library of Lost Words, please tell us your name.</p>
+                </div>
+                <div class="name-entry-card">
+                    <h2>📝 Student Information</h2>
+                    <div class="input-group">
+                        <input type="text" id="student-name-input" placeholder="Enter your full name..." maxlength="50">
+                        <button class="btn" onclick="startGame()" id="start-btn">🚀 Begin Adventure</button>
+                    </div>
+                    <p class="entry-note">Your teacher will be able to see your progress as you solve puzzles!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Content (hidden initially) -->
+        <div class="game-content" id="game-content" style="display: none;">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">🔐 Figurative Language Escape Room 🔐</h1>
+                    <div class="student-info-bar">
+                        <span>👤 <strong id="current-student-name">Student</strong></span>
+                        <span>🏛️ Room <span id="current-room-display">1</span></span>
+                    </div>
+                    <div class="timer" id="timer">Time Remaining: 20:00</div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <p>Welcome, young writers! You're trapped in the Library of Lost Words. Solve figurative language puzzles to escape!</p>
+                </div>
+
+                <!-- Room 1: Metaphor Chamber -->
+                <div class="room active" id="room1">
+                <h2>🏛️ The Metaphor Chamber</h2>
+                <p>The ancient door bears this inscription: "Only those who understand hidden comparisons may pass."</p>
+                
+                <div class="puzzle">
+                    <h3>Puzzle 1: Identify the Metaphor</h3>
+                    <p><em>"Her voice is music to my ears."</em></p>
+                    <p>What two things are being compared without using "like" or "as"?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false)">Her voice and singing</div>
+                        <div class="option" onclick="checkAnswer(this, true)">Her voice and music</div>
+                        <div class="option" onclick="checkAnswer(this, false)">Her ears and music</div>
+                        <div class="option" onclick="checkAnswer(this, false)">Her voice and sound</div>
+                    </div>
+                </div>
+
+                <div class="puzzle">
+                    <h3>Puzzle 2: Create a Metaphor</h3>
+                    <p>Complete this metaphor about school:</p>
+                    <div class="input-group">
+                        <input type="text" id="metaphor-input" placeholder="School is a _______ where _______">
+                        <button class="btn" onclick="checkMetaphor()">Submit Answer</button>
+                    </div>
+                    <div class="hint" id="metaphor-hint">
+                        💡 Hint: Think of school as something else entirely - a journey, a garden, a puzzle, etc.
+                    </div>
+                </div>
+
+                <div class="success-message" id="room1-success">
+                    ✨ Excellent! The metaphor chamber door creaks open. You understand that metaphors create direct comparisons without "like" or "as"!
+                </div>
+            </div>
+
+            <!-- Room 2: Simile Sanctuary -->
+            <div class="room" id="room2">
+                <h2>🌟 The Simile Sanctuary</h2>
+                <p>You enter a room filled with mirrors. A riddle appears: "Find the comparisons that shine like stars."</p>
+                
+                <div class="puzzle">
+                    <h3>Puzzle 1: Spot the Similes</h3>
+                    <p>Which sentences contain similes? (Select all that apply)</p>
+                    <div class="options">
+                        <div class="option simile-option" onclick="toggleSimile(this, true)">She runs like the wind</div>
+                        <div class="option simile-option" onclick="toggleSimile(this, false)">Time is money</div>
+                        <div class="option simile-option" onclick="toggleSimile(this, true)">As brave as a lion</div>
+                        <div class="option simile-option" onclick="toggleSimile(this, false)">The classroom was a zoo</div>
+                    </div>
+                    <button class="btn" onclick="checkSimiles()" id="simile-check">Check Answers</button>
+                </div>
+
+                <div class="puzzle">
+                    <h3>Puzzle 2: Simile Matching</h3>
+                    <p>Match the beginning with the correct simile ending:</p>
+                    <div class="clue-box">
+                        <p><strong>"The test was as easy as..."</strong></p>
+                        <div class="options">
+                            <div class="option" onclick="checkAnswer(this, false)">a rock</div>
+                            <div class="option" onclick="checkAnswer(this, true)">pie</div>
+                            <div class="option" onclick="checkAnswer(this, false)">a mountain</div>
+                            <div class="option" onclick="checkAnswer(this, false)">thunder</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="success-message" id="room2-success">
+                    🎉 Brilliant! The mirrors reflect your success. Similes use "like" or "as" to make comparisons!
+                </div>
+            </div>
+
+            <!-- Room 3: Personification Palace -->
+            <div class="room" id="room3">
+                <h2>👑 The Personification Palace</h2>
+                <p>Everything here seems alive! The walls whisper secrets and the furniture dances in the moonlight.</p>
+                
+                <div class="puzzle">
+                    <h3>Puzzle 1: Bring Objects to Life</h3>
+                    <p>Which sentence gives human qualities to non-human things?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false)">The dog barked loudly</div>
+                        <div class="option" onclick="checkAnswer(this, true)">The wind whispered through the trees</div>
+                        <div class="option" onclick="checkAnswer(this, false)">She sang beautifully</div>
+                        <div class="option" onclick="checkAnswer(this, false)">The car is red</div>
+                    </div>
+                </div>
+
+                <div class="puzzle">
+                    <h3>Puzzle 2: Create Personification</h3>
+                    <p>Give human qualities to this object:</p>
+                    <div class="input-group">
+                        <input type="text" id="personification-input" placeholder="The old book _______ (what human action?)">
+                        <button class="btn" onclick="checkPersonification()">Submit Answer</button>
+                    </div>
+                    <div class="hint" id="personification-hint">
+                        💡 Hint: What might a book do that humans do? Think about actions like speaking, sleeping, crying, etc.
+                    </div>
+                </div>
+
+                <div class="success-message" id="room3-success">
+                    🌟 Magnificent! The palace furniture applauds your understanding of personification!
+                </div>
+            </div>
+
+            <!-- Room 4: Hyperbole Hall -->
+            <div class="room" id="room4">
+                <h2>🎭 The Hyperbole Hall</h2>
+                <p>This room is ENORMOUS! It stretches for a million miles! (Or does it...?)</p>
+                
+                <div class="puzzle">
+                    <h3>Puzzle 1: Spot the Exaggeration</h3>
+                    <p>Which statement uses hyperbole (extreme exaggeration)?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false)">I'm very tired</div>
+                        <div class="option" onclick="checkAnswer(this, true)">I could sleep for a thousand years</div>
+                        <div class="option" onclick="checkAnswer(this, false)">The bag is heavy</div>
+                        <div class="option" onclick="checkAnswer(this, false)">She's a good student</div>
+                    </div>
+                </div>
+
+                <div class="puzzle">
+                    <h3>Puzzle 2: Hyperbole Creation</h3>
+                    <p>Turn this ordinary statement into hyperbole:</p>
+                    <p><strong>Original:</strong> "I'm hungry"</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false)">I'm really hungry</div>
+                        <div class="option" onclick="checkAnswer(this, true)">I could eat a horse</div>
+                        <div class="option" onclick="checkAnswer(this, false)">I want food</div>
+                        <div class="option" onclick="checkAnswer(this, false)">I'm starving a little</div>
+                    </div>
+                </div>
+
+                <div class="success-message" id="room4-success">
+                    🚀 INCREDIBLE! Your understanding of hyperbole is out of this world!
+                </div>
+            </div>
+
+            <!-- Final Room: Freedom! -->
+            <div class="room final-room" id="final-room">
+                <div class="trophy">🏆</div>
+                <h2>🎉 CONGRATULATIONS! 🎉</h2>
+                <p>You've escaped the Library of Lost Words!</p>
+                <p>You've mastered:</p>
+                <ul style="text-align: left; max-width: 400px; margin: 20px auto;">
+                    <li>📝 <strong>Metaphors:</strong> Direct comparisons without "like" or "as"</li>
+                    <li>✨ <strong>Similes:</strong> Comparisons using "like" or "as"</li>
+                    <li>👤 <strong>Personification:</strong> Giving human qualities to non-human things</li>
+                    <li>🎭 <strong>Hyperbole:</strong> Extreme exaggeration for effect</li>
+                </ul>
+                <p>Your creative writing toolkit is now complete! Use these figurative language devices to make your stories come alive!</p>
+                <button class="btn" onclick="restartGame()">Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Mode -->
+    <div class="teacher-mode" id="teacher-mode">
+        <div class="container">
+            <div class="teacher-header">
+                <h1>📊 Teacher Dashboard</h1>
+                <p>Monitor student progress in the Figurative Language Escape Room</p>
+            </div>
+
+            <div class="notification" id="notification">
+                <strong>Alert:</strong> <span id="notification-text"></span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-students">24</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="active-players">12</div>
+                    <div class="stat-label">Currently Playing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completed-today">8</div>
+                    <div class="stat-label">Completed Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avg-time">14:32</div>
+                    <div class="stat-label">Average Time</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2>👥 Live Student Progress</h2>
+                    <div class="teacher-controls">
+                        <button class="teacher-btn" onclick="refreshData()">🔄 Refresh</button>
+                        <button class="teacher-btn teacher-btn-secondary" onclick="sendHint()">💡 Send Hint</button>
+                        <button class="teacher-btn teacher-btn-danger" onclick="resetStudent()">🔄 Reset Student</button>
+                    </div>
+                    <div class="student-list" id="student-list">
+                        <!-- Students will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📈 Performance Analytics</h2>
+                    <div class="analytics-chart">
+                        <div class="chart-bars">
+                            <div class="chart-bar" style="height: 80%;">
+                                <div class="chart-label">Metaphor</div>
+                            </div>
+                            <div class="chart-bar" style="height: 65%;">
+                                <div class="chart-label">Simile</div>
+                            </div>
+                            <div class="chart-bar" style="height: 90%;">
+                                <div class="chart-label">Person.</div>
+                            </div>
+                            <div class="chart-bar" style="height: 45%;">
+                                <div class="chart-label">Hyperbole</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="text-align: center; color: #718096; margin-top: 10px;">
+                        Success rate by figurative language type
+                    </p>
+                </div>
+            </div>
+
+            <div class="card full-width">
+                <h2>📝 Assignment Creator</h2>
+                <div class="assignment-creator">
+                    <div class="form-group">
+                        <label for="assignment-title">Assignment Title</label>
+                        <input type="text" id="assignment-title" placeholder="e.g., Creative Writing: Figurative Language Practice">
+                    </div>
+                    <div class="form-group">
+                        <label for="assignment-type">Assignment Type</label>
+                        <select id="assignment-type">
+                            <option value="escape-room">Escape Room Challenge</option>
+                            <option value="creative-writing">Creative Writing Exercise</option>
+                            <option value="peer-review">Peer Review Activity</option>
+                            <option value="assessment">Formal Assessment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignment-description">Description & Instructions</label>
+                        <textarea id="assignment-description" placeholder="Describe the assignment and provide clear instructions for students..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="due-date">Due Date</label>
+                        <input type="datetime-local" id="due-date">
+                    </div>
+                    <button class="teacher-btn" onclick="createAssignment()">📋 Create Assignment</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2>🎯 Learning Objectives Tracker</h2>
+                    <div style="space-y: 15px;">
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Identify Metaphors</span>
+                                <span>87%</span>
+                            </div>
+                            <div class="teacher-progress-bar">
+                                <div class="teacher-progress-fill" style="width: 87%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Create Similes</span>
+                                <span>72%</span>
+                            </div>
+                            <div class="teacher-progress-bar">
+                                <div class="teacher-progress-fill" style="width: 72%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Use Personification</span>
+                                <span>94%</span>
+                            </div>
+                            <div class="teacher-progress-bar">
+                                <div class="teacher-progress-fill" style="width: 94%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Recognize Hyperbole</span>
+                                <span>58%</span>
+                            </div>
+                            <div class="teacher-progress-bar">
+                                <div class="teacher-progress-fill" style="width: 58%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>⚡ Quick Actions</h2>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <button class="teacher-btn" onclick="exportResults()">📊 Export Results</button>
+                        <button class="teacher-btn teacher-btn-secondary" onclick="viewDetailedReports()">📋 Detailed Reports</button>
+                        <button class="teacher-btn" onclick="scheduleFollowUp()">📅 Schedule Follow-up</button>
+                        <button class="teacher-btn teacher-btn-secondary" onclick="shareWithParents()">👨‍👩‍👧‍👦 Share with Parents</button>
+                        <button class="teacher-btn" onclick="createCustomPuzzle()">🧩 Create Custom Puzzle</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password protection variables
+        let isTeacherAuthenticated = false;
+        let passwordAttempts = 0;
+        const maxAttempts = 5;
+        const correctPassword = 'w!ldC@rdinal25';
+
+        // Mode switching functionality
+        function switchMode(mode) {
+            const studentMode = document.getElementById('student-mode');
+            const teacherMode = document.getElementById('teacher-mode');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+            toggleBtns.forEach(btn => btn.classList.remove('active'));
+
+            if (mode === 'student') {
+                studentMode.style.display = 'block';
+                teacherMode.classList.remove('active');
+                teacherMode.style.display = 'none';
+                document.body.style.background = 'linear-gradient(135deg, #1a1a2e, #16213e, #0f3460)';
+                toggleBtns[0].classList.add('active');
+            } else {
+                // Check if teacher is authenticated
+                if (!isTeacherAuthenticated) {
+                    showPasswordModal();
+                    return;
+                }
+                
+                studentMode.style.display = 'none';
+                teacherMode.classList.add('active');
+                teacherMode.style.display = 'block';
+                document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                toggleBtns[1].classList.add('active');
+            }
+        }
+
+        function showPasswordModal() {
+            const overlay = document.getElementById('password-overlay');
+            const passwordInput = document.getElementById('password-input');
+            const errorDiv = document.getElementById('password-error');
+            
+            if (overlay) {
+                overlay.style.display = 'flex';
+                if (passwordInput) {
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+                if (errorDiv) {
+                    errorDiv.style.display = 'none';
+                }
+                updateAttemptsDisplay();
+            }
+        }
+
+        function hidePasswordModal() {
+            const overlay = document.getElementById('password-overlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        function checkPassword() {
+            const passwordInput = document.getElementById('password-input');
+            const errorDiv = document.getElementById('password-error');
+            
+            if (!passwordInput) return;
+            
+            const enteredPassword = passwordInput.value;
+            
+            if (enteredPassword === correctPassword) {
+                isTeacherAuthenticated = true;
+                hidePasswordModal();
+                switchMode('teacher');
+                passwordAttempts = 0; // Reset attempts on success
+            } else {
+                passwordAttempts++;
+                if (errorDiv) {
+                    errorDiv.style.display = 'block';
+                }
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                if (passwordAttempts >= maxAttempts) {
+                    setTimeout(() => {
+                        alert('Too many failed attempts. Please contact your administrator.');
+                        hidePasswordModal();
+                        // Reset to student mode
+                        const toggleBtns = document.querySelectorAll('.toggle-btn');
+                        toggleBtns.forEach(btn => btn.classList.remove('active'));
+                        toggleBtns[0].classList.add('active');
+                    }, 1000);
+                }
+                
+                updateAttemptsDisplay();
+            }
+        }
+
+        function updateAttemptsDisplay() {
+            const attemptsDiv = document.getElementById('password-attempts');
+            if (attemptsDiv && passwordAttempts > 0) {
+                const remaining = maxAttempts - passwordAttempts;
+                if (remaining > 0) {
+                    attemptsDiv.textContent = `${remaining} attempts remaining`;
+                } else {
+                    attemptsDiv.textContent = 'No attempts remaining';
+                }
+            }
+        }
+
+        // Add Enter key support for password input
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const overlay = document.getElementById('password-overlay');
+                if (overlay && overlay.style.display === 'flex') {
+                    checkPassword();
+                }
+            }
+        });
+
+        // Student Mode JavaScript
+        let currentRoom = 1;
+        let totalRooms = 4;
+        let timeLeft = 1200; // 20 minutes in seconds
+        let gameTimer;
+        let roomsCompleted = 0;
+        let simileSelections = [];
+        let currentStudentName = '';
+        let gameStartTime = null;
+        let studentData = {
+            name: '',
+            startTime: null,
+            currentRoom: 1,
+            progress: 0,
+            status: 'not-started',
+            timeElapsed: 0,
+            completedRooms: []
+        };
+
+        // Start the game after name entry
+        function startGame() {
+            const nameInput = document.getElementById('student-name-input');
+            if (!nameInput || !nameInput.value.trim()) {
+                alert('Please enter your name before starting the adventure!');
+                if (nameInput) nameInput.focus();
+                return;
+            }
+
+            currentStudentName = nameInput.value.trim();
+            gameStartTime = new Date();
+            
+            // Update student data
+            studentData.name = currentStudentName;
+            studentData.startTime = gameStartTime;
+            studentData.status = 'playing';
+            
+            // Update UI
+            const currentNameDisplay = document.getElementById('current-student-name');
+            if (currentNameDisplay) {
+                currentNameDisplay.textContent = currentStudentName;
+            }
+            
+            // Hide entry screen and show game
+            const entryScreen = document.getElementById('student-entry');
+            const gameContent = document.getElementById('game-content');
+            if (entryScreen) entryScreen.style.display = 'none';
+            if (gameContent) gameContent.style.display = 'block';
+            
+            // Add student to teacher dashboard
+            addStudentToTeacherDashboard();
+            
+            // Start the timer
+            startTimer();
+        }
+
+        // Add Enter key support for name input
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const nameInput = document.getElementById('student-name-input');
+                const entryScreen = document.getElementById('student-entry');
+                if (nameInput && entryScreen && entryScreen.style.display !== 'none') {
+                    startGame();
+                }
+            }
+        });
+
+        // Start the timer
+        function startTimer() {
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                timerElement.textContent = 
+                    `Time Remaining: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function updateProgress() {
+            const progress = (roomsCompleted / totalRooms) * 100;
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = progress + '%';
+            }
+            
+            // Update student data
+            studentData.progress = progress;
+            studentData.currentRoom = currentRoom;
+            studentData.timeElapsed = gameStartTime ? Math.floor((new Date() - gameStartTime) / 1000) : 0;
+            
+            // Update room display
+            const roomDisplay = document.getElementById('current-room-display');
+            if (roomDisplay) {
+                roomDisplay.textContent = currentRoom;
+            }
+            
+            // Update teacher dashboard
+            updateStudentInTeacherDashboard();
+        }
+
+        function checkAnswer(element, isCorrect) {
+            // Disable all options in this puzzle
+            const options = element.parentElement.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt === element) {
+                    opt.classList.add(isCorrect ? 'correct' : 'incorrect');
+                } else if (!opt.classList.contains('correct')) {
+                    opt.style.opacity = '0.5';
+                }
+            });
+
+            if (isCorrect) {
+                setTimeout(() => checkRoomCompletion(), 1000);
+            }
+        }
+
+        function toggleSimile(element, isCorrect) {
+            element.classList.toggle('correct');
+            const index = Array.from(element.parentElement.children).indexOf(element);
+            simileSelections[index] = {
+                selected: element.classList.contains('correct'),
+                correct: isCorrect
+            };
+        }
+
+        function checkSimiles() {
+            let allCorrect = true;
+            const options = document.querySelectorAll('.simile-option');
+            
+            options.forEach((option, index) => {
+                const isSelected = option.classList.contains('correct');
+                const shouldBeSelected = simileSelections[index]?.correct || false;
+                
+                if (isSelected !== shouldBeSelected) {
+                    allCorrect = false;
+                    option.classList.add('incorrect');
+                } else if (isSelected) {
+                    option.classList.remove('incorrect');
+                }
+            });
+
+            const checkBtn = document.getElementById('simile-check');
+            if (checkBtn) checkBtn.disabled = true;
+            
+            if (allCorrect) {
+                setTimeout(() => checkRoomCompletion(), 1000);
+            }
+        }
+
+        function checkMetaphor() {
+            const input = document.getElementById('metaphor-input');
+            if (input && input.value.trim().length > 10) {
+                input.style.borderColor = '#4caf50';
+                setTimeout(() => checkRoomCompletion(), 1000);
+            } else {
+                const hint = document.getElementById('metaphor-hint');
+                if (hint) hint.style.display = 'block';
+            }
+        }
+
+        function checkPersonification() {
+            const input = document.getElementById('personification-input');
+            if (!input) return;
+            
+            const inputValue = input.value.trim();
+            const humanActions = ['whispered', 'cried', 'smiled', 'danced', 'sang', 'slept', 'laughed', 'sighed', 'called', 'spoke', 'wept', 'giggled'];
+            const hasHumanAction = humanActions.some(action => inputValue.toLowerCase().includes(action));
+            
+            if (inputValue.length > 5 && (hasHumanAction || inputValue.length > 15)) {
+                input.style.borderColor = '#4caf50';
+                setTimeout(() => checkRoomCompletion(), 1000);
+            } else {
+                const hint = document.getElementById('personification-hint');
+                if (hint) hint.style.display = 'block';
+            }
+        }
+
+        function checkRoomCompletion() {
+            // Check if all puzzles in current room are completed
+            const currentRoomElement = document.getElementById(`room${currentRoom}`);
+            if (!currentRoomElement) return;
+            
+            const puzzles = currentRoomElement.querySelectorAll('.puzzle');
+            let completed = 0;
+
+            puzzles.forEach(puzzle => {
+                const correctAnswers = puzzle.querySelectorAll('.correct');
+                const inputs = puzzle.querySelectorAll('input');
+                const hasCorrectAnswer = correctAnswers.length > 0;
+                const hasValidInput = Array.from(inputs).some(input => 
+                    input.style.borderColor === 'rgb(76, 175, 80)' || input.value.trim().length > 10
+                );
+
+                if (hasCorrectAnswer || hasValidInput) {
+                    completed++;
+                }
+            });
+
+            if (completed === puzzles.length) {
+                const successMsg = document.getElementById(`room${currentRoom}-success`);
+                if (successMsg) successMsg.style.display = 'block';
+                
+                // Track completed room
+                if (!studentData.completedRooms.includes(currentRoom)) {
+                    studentData.completedRooms.push(currentRoom);
+                }
+                
+                roomsCompleted++;
+                updateProgress();
+                
+                setTimeout(() => {
+                    if (currentRoom < totalRooms) {
+                        nextRoom();
+                    } else {
+                        completeGame();
+                    }
+                }, 2000);
+            }
+        }
+
+        function nextRoom() {
+            const currentRoomElement = document.getElementById(`room${currentRoom}`);
+            if (currentRoomElement) currentRoomElement.classList.remove('active');
+            currentRoom++;
+            const nextRoomElement = document.getElementById(`room${currentRoom}`);
+            if (nextRoomElement) nextRoomElement.classList.add('active');
+        }
+
+        function completeGame() {
+            clearInterval(gameTimer);
+            
+            // Update student data
+            studentData.status = 'completed';
+            studentData.progress = 100;
+            studentData.timeElapsed = gameStartTime ? Math.floor((new Date() - gameStartTime) / 1000) : 0;
+            
+            const currentRoomElement = document.getElementById(`room${currentRoom}`);
+            if (currentRoomElement) currentRoomElement.classList.remove('active');
+            const finalRoom = document.getElementById('final-room');
+            if (finalRoom) finalRoom.classList.add('active');
+            
+            // Update teacher dashboard
+            updateStudentInTeacherDashboard();
+        }
+
+        function endGame() {
+            clearInterval(gameTimer);
+            alert('Time\'s up! The library doors have sealed shut. Try again to escape!');
+            restartGame();
+        }
+
+        function restartGame() {
+            // Clear timer
+            clearInterval(gameTimer);
+            
+            // Reset game state
+            currentRoom = 1;
+            roomsCompleted = 0;
+            timeLeft = 1200;
+            simileSelections = [];
+            currentStudentName = '';
+            gameStartTime = null;
+            
+            // Reset student data
+            studentData = {
+                name: '',
+                startTime: null,
+                currentRoom: 1,
+                progress: 0,
+                status: 'not-started',
+                timeElapsed: 0,
+                completedRooms: []
+            };
+            
+            // Show entry screen and hide game
+            const entryScreen = document.getElementById('student-entry');
+            const gameContent = document.getElementById('game-content');
+            if (entryScreen) entryScreen.style.display = 'block';
+            if (gameContent) gameContent.style.display = 'none';
+            
+            // Reset name input
+            const nameInput = document.getElementById('student-name-input');
+            if (nameInput) {
+                nameInput.value = '';
+                nameInput.focus();
+            }
+            
+            // Reset all rooms
+            document.querySelectorAll('.room').forEach(room => {
+                room.classList.remove('active');
+            });
+            const room1 = document.getElementById('room1');
+            if (room1) room1.classList.add('active');
+            
+            // Reset all options and inputs
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.style.pointerEvents = 'auto';
+                opt.style.opacity = '1';
+            });
+            
+            document.querySelectorAll('input').forEach(input => {
+                input.value = '';
+                input.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+            });
+            
+            document.querySelectorAll('.success-message, .hint').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            document.querySelectorAll('button').forEach(btn => {
+                btn.disabled = false;
+            });
+            
+            updateProgress();
+            updateTimerDisplay();
+        }
+
+        // Teacher dashboard integration functions
+        function addStudentToTeacherDashboard() {
+            // Create avatar initials
+            const nameParts = currentStudentName.split(' ');
+            const avatar = nameParts.length > 1 
+                ? nameParts[0][0] + nameParts[nameParts.length - 1][0] 
+                : nameParts[0][0] + (nameParts[0][1] || '');
+            
+            // Add to students array
+            const newStudent = {
+                name: currentStudentName,
+                room: 1,
+                progress: 0,
+                status: 'playing',
+                time: '00:00',
+                avatar: avatar.toUpperCase(),
+                isLive: true,
+                completedRooms: []
+            };
+            
+            // Remove any existing entry for this student
+            const existingIndex = students.findIndex(s => s.name === currentStudentName);
+            if (existingIndex !== -1) {
+                students[existingIndex] = newStudent;
+            } else {
+                students.unshift(newStudent); // Add to beginning of list
+            }
+            
+            // Update teacher dashboard if visible
+            renderStudentList();
+            updateTeacherStats();
+        }
+
+        function updateStudentInTeacherDashboard() {
+            const studentIndex = students.findIndex(s => s.name === currentStudentName);
+            if (studentIndex !== -1) {
+                const timeElapsed = studentData.timeElapsed;
+                const minutes = Math.floor(timeElapsed / 60);
+                const seconds = timeElapsed % 60;
+                
+                students[studentIndex].room = studentData.currentRoom;
+                students[studentIndex].progress = studentData.progress;
+                students[studentIndex].status = studentData.status;
+                students[studentIndex].time = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Update teacher dashboard if visible
+                renderStudentList();
+                updateTeacherStats();
+            }
+        }
+
+        function updateTeacherStats() {
+            // Update live statistics
+            const totalStudents = students.length;
+            const activePlayers = students.filter(s => s.status === 'playing').length;
+            const completedToday = students.filter(s => s.status === 'completed').length;
+            
+            // Calculate average time for completed students
+            const completedStudents = students.filter(s => s.status === 'completed');
+            let avgTime = '00:00';
+            if (completedStudents.length > 0) {
+                const totalSeconds = completedStudents.reduce((sum, student) => {
+                    const [min, sec] = student.time.split(':').map(Number);
+                    return sum + (min * 60) + sec;
+                }, 0);
+                const avgSeconds = Math.floor(totalSeconds / completedStudents.length);
+                const avgMin = Math.floor(avgSeconds / 60);
+                const avgSec = avgSeconds % 60;
+                avgTime = `${avgMin.toString().padStart(2, '0')}:${avgSec.toString().padStart(2, '0')}`;
+            }
+            
+            // Update DOM elements
+            const totalEl = document.getElementById('total-students');
+            const activeEl = document.getElementById('active-players');
+            const completedEl = document.getElementById('completed-today');
+            const avgTimeEl = document.getElementById('avg-time');
+            
+            if (totalEl) totalEl.textContent = totalStudents;
+            if (activeEl) activeEl.textContent = activePlayers;
+            if (completedEl) completedEl.textContent = completedToday;
+            if (avgTimeEl) avgTimeEl.textContent = avgTime;
+        }
+
+        // Teacher Mode JavaScript - Only real students who have played
+        const students = [];
+
+        function renderStudentList() {
+            const studentList = document.getElementById('student-list');
+            if (!studentList) return;
+            
+            if (students.length === 0) {
+                studentList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #718096;">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">📚</div>
+                        <h3>No Students Yet</h3>
+                        <p>Students will appear here when they start playing the escape room.</p>
+                        <p style="font-size: 0.9rem; margin-top: 20px;">
+                            <strong>Tip:</strong> Switch to Student mode and enter a name to test the tracking!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            studentList.innerHTML = '';
+
+            // Sort students: live students first, then by status (playing, completed, stuck)
+            const sortedStudents = [...students].sort((a, b) => {
+                if (a.isLive && !b.isLive) return -1;
+                if (!a.isLive && b.isLive) return 1;
+                
+                const statusOrder = { 'playing': 0, 'stuck': 1, 'completed': 2 };
+                return statusOrder[a.status] - statusOrder[b.status];
+            });
+
+            sortedStudents.forEach((student, index) => {
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item';
+                studentItem.dataset.studentIndex = index;
+                
+                if (student.isLive) {
+                    studentItem.style.borderLeft = '4px solid #4ecdc4';
+                    studentItem.style.background = 'rgba(78, 205, 196, 0.05)';
+                }
+                
+                studentItem.innerHTML = `
+                    <div class="student-info">
+                        <div class="student-avatar" style="${student.isLive ? 'background: linear-gradient(135deg, #4ecdc4, #45b7d1);' : ''}">${student.avatar}</div>
+                        <div>
+                            <div style="font-weight: bold;">
+                                ${student.name}
+                                ${student.isLive ? '<span style="color: #4ecdc4; font-size: 0.8rem;">● LIVE</span>' : ''}
+                            </div>
+                            <div style="font-size: 0.9rem; color: #718096;">Room ${student.room} • ${student.time}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="teacher-progress-bar">
+                            <div class="teacher-progress-fill" style="width: ${student.progress}%;"></div>
+                        </div>
+                        <div class="status-badge status-${student.status}">${student.status}</div>
+                        <button class="teacher-btn" style="padding: 5px 10px; font-size: 0.8rem;" onclick="selectStudent(${index})">
+                            ${selectedStudentIndex === index ? '✓' : 'Select'}
+                        </button>
+                    </div>
+                `;
+                studentList.appendChild(studentItem);
+            });
+        }
+
+        let selectedStudentIndex = -1;
+
+        function selectStudent(index) {
+            selectedStudentIndex = selectedStudentIndex === index ? -1 : index;
+            renderStudentList();
+            
+            if (selectedStudentIndex !== -1) {
+                showNotification(`Selected student: ${students[selectedStudentIndex].name}`);
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            if (notification && notificationText) {
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 4000);
+            }
+        }
+
+        function refreshData() {
+            showNotification('Student data refreshed successfully!');
+            updateTeacherStats();
+            setTimeout(() => {
+                renderStudentList();
+            }, 500);
+        }
+
+        function sendHint() {
+            if (selectedStudentIndex === -1) {
+                showNotification('Please select a student first to send a hint.');
+                return;
+            }
+            
+            const student = students[selectedStudentIndex];
+            if (student.status === 'stuck' || student.status === 'playing') {
+                showNotification(`Hint sent to ${student.name}! They should see it in their game.`);
+                
+                // If this is the current playing student, show them a hint
+                if (student.name === currentStudentName && student.status === 'playing') {
+                    setTimeout(() => {
+                        alert('💡 Teacher Hint: Look for key words that signal figurative language! Remember: metaphors compare directly, similes use "like" or "as".');
+                    }, 1000);
+                }
+            } else {
+                showNotification(`${student.name} has already completed the game and doesn't need a hint.`);
+            }
+        }
+
+        function resetStudent() {
+            if (selectedStudentIndex === -1) {
+                showNotification('Please select a student first to reset their progress.');
+                return;
+            }
+            
+            const student = students[selectedStudentIndex];
+            const confirmReset = confirm(`Are you sure you want to reset ${student.name}'s progress? This will restart their game from the beginning.`);
+            
+            if (confirmReset) {
+                // Reset student data
+                student.room = 1;
+                student.progress = 0;
+                student.status = 'playing';
+                student.time = '00:00';
+                
+                showNotification(`${student.name}'s progress has been reset. They can start over.`);
+                
+                // If this is the current playing student, reset their game
+                if (student.name === currentStudentName) {
+                    setTimeout(() => {
+                        if (confirm('Your teacher has reset your progress. Click OK to restart the game.')) {
+                            restartGame();
+                        }
+                    }, 1000);
+                }
+                
+                renderStudentList();
+                updateTeacherStats();
+            }
+        }
+
+        let assignments = [];
+
+        function createAssignment() {
+            const title = document.getElementById('assignment-title');
+            const type = document.getElementById('assignment-type');
+            const description = document.getElementById('assignment-description');
+            const dueDate = document.getElementById('due-date');
+
+            if (title && description && dueDate && title.value.trim() && description.value.trim() && dueDate.value) {
+                const newAssignment = {
+                    id: Date.now(),
+                    title: title.value.trim(),
+                    type: type.value,
+                    description: description.value.trim(),
+                    dueDate: new Date(dueDate.value),
+                    created: new Date(),
+                    studentsAssigned: students.length,
+                    studentsCompleted: 0
+                };
+                
+                assignments.push(newAssignment);
+                showNotification(`Assignment "${newAssignment.title}" created and assigned to ${newAssignment.studentsAssigned} students!`);
+                
+                // Clear form
+                title.value = '';
+                description.value = '';
+                dueDate.value = '';
+                
+                // Reset due date to next week
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                dueDate.value = nextWeek.toISOString().slice(0, 16);
+                
+            } else {
+                showNotification('Please fill in all required fields (Title, Description, and Due Date).');
+            }
+        }
+
+        function exportResults() {
+            if (students.length === 0) {
+                showNotification('No student data to export yet. Students will appear after they start playing.');
+                return;
+            }
+            
+            // Create CSV content
+            const csvContent = [
+                ['Student Name', 'Current Room', 'Progress %', 'Status', 'Time Spent', 'Completed Rooms'].join(','),
+                ...students.map(student => [
+                    `"${student.name}"`,
+                    student.room,
+                    student.progress,
+                    student.status,
+                    student.time,
+                    student.completedRooms ? student.completedRooms.join(';') : ''
+                ].join(','))
+            ].join('\n');
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `figurative-language-results-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification(`Results exported! Downloaded CSV file with ${students.length} student records.`);
+        }
+
+        function viewDetailedReports() {
+            if (students.length === 0) {
+                showNotification('No student data available yet for detailed reports.');
+                return;
+            }
+            
+            const completedStudents = students.filter(s => s.status === 'completed').length;
+            const playingStudents = students.filter(s => s.status === 'playing').length;
+            const stuckStudents = students.filter(s => s.status === 'stuck').length;
+            
+            const reportContent = `
+📊 DETAILED ANALYTICS REPORT
+Generated: ${new Date().toLocaleString()}
+
+📈 OVERVIEW:
+• Total Students: ${students.length}
+• Completed: ${completedStudents} (${Math.round(completedStudents/students.length*100)}%)
+• Currently Playing: ${playingStudents}
+• Need Help: ${stuckStudents}
+
+🏆 TOP PERFORMERS:
+${students.filter(s => s.status === 'completed')
+    .sort((a, b) => {
+        const [aMin, aSec] = a.time.split(':').map(Number);
+        const [bMin, bSec] = b.time.split(':').map(Number);
+        return (aMin * 60 + aSec) - (bMin * 60 + bSec);
+    })
+    .slice(0, 3)
+    .map((s, i) => `${i+1}. ${s.name} - ${s.time}`)
+    .join('\n') || 'No completed students yet'}
+
+⚠️ STUDENTS NEEDING HELP:
+${students.filter(s => s.status === 'stuck')
+    .map(s => `• ${s.name} - Stuck in Room ${s.room}`)
+    .join('\n') || 'All students are progressing well!'}
+            `;
+            
+            alert(reportContent);
+            showNotification('Detailed analytics report displayed!');
+        }
+
+        function scheduleFollowUp() {
+            const followUpDate = new Date();
+            followUpDate.setDate(followUpDate.getDate() + 7);
+            
+            const followUpPlan = `
+📅 FOLLOW-UP LESSON SCHEDULED
+
+Date: ${followUpDate.toLocaleDateString()}
+Topic: Figurative Language Review & Creative Writing
+
+Based on current student performance:
+• Review areas where students struggled
+• Provide additional practice with ${students.filter(s => s.progress < 50).length > 0 ? 'basic concepts' : 'advanced applications'}
+• Encourage peer collaboration and sharing
+
+Students to focus on: ${students.filter(s => s.status === 'stuck' || s.progress < 75).map(s => s.name).join(', ') || 'All students are doing well!'}
+            `;
+            
+            alert(followUpPlan);
+            showNotification(`Follow-up lesson scheduled for ${followUpDate.toLocaleDateString()}!`);
+        }
+
+        function shareWithParents() {
+            if (students.length === 0) {
+                showNotification('No student progress to share yet.');
+                return;
+            }
+            
+            const emailContent = students.map(student => `
+📧 PARENT PROGRESS REPORT
+
+Dear Parent/Guardian of ${student.name},
+
+Your child has been working on our Figurative Language Escape Room activity:
+
+📊 Progress Summary:
+• Current Status: ${student.status.charAt(0).toUpperCase() + student.status.slice(1)}
+• Rooms Completed: ${student.room - 1} out of 4
+• Overall Progress: ${student.progress}%
+• Time Spent: ${student.time}
+
+🎯 Learning Objectives Covered:
+• Identifying and creating metaphors
+• Understanding similes and their usage
+• Recognizing personification
+• Using hyperbole effectively
+
+${student.status === 'completed' ? 
+    '🎉 Congratulations! Your child successfully completed all challenges!' :
+    student.status === 'stuck' ?
+    '💡 Your child may benefit from additional practice with figurative language concepts.' :
+    '⏳ Your child is actively working through the challenges.'
+}
+
+Best regards,
+Your Teacher
+            `).join('\n---\n');
+            
+            // Create a text file with all parent reports
+            const blob = new Blob([emailContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `parent-progress-reports-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification(`Parent reports generated! Downloaded file with ${students.length} individual reports ready to email.`);
+        }
+
+        function createCustomPuzzle() {
+            const puzzleTypes = ['Metaphor', 'Simile', 'Personification', 'Hyperbole'];
+            const selectedType = prompt(`Create a custom puzzle! Choose type:\n1. Metaphor\n2. Simile\n3. Personification\n4. Hyperbole\n\nEnter number (1-4):`);
+            
+            if (selectedType && selectedType >= '1' && selectedType <= '4') {
+                const type = puzzleTypes[parseInt(selectedType) - 1];
+                const question = prompt(`Enter your ${type} puzzle question:`);
+                const answer = prompt(`Enter the correct answer:`);
+                
+                if (question && answer) {
+                    const customPuzzle = {
+                        id: Date.now(),
+                        type: type,
+                        question: question.trim(),
+                        answer: answer.trim(),
+                        created: new Date()
+                    };
+                    
+                    showNotification(`Custom ${type} puzzle created! Question: "${question.substring(0, 50)}${question.length > 50 ? '...' : ''}"`);
+                    
+                    // In a real application, this would be saved to a database
+                    console.log('Custom puzzle created:', customPuzzle);
+                } else {
+                    showNotification('Puzzle creation cancelled - missing question or answer.');
+                }
+            } else if (selectedType !== null) {
+                showNotification('Invalid selection. Please choose 1-4.');
+            }
+        }
+
+        // Update student status based on progress and time
+        function updateStudentStatus() {
+            students.forEach(student => {
+                if (student.name === currentStudentName) {
+                    // Update live student data
+                    student.isLive = true;
+                    return;
+                } else {
+                    student.isLive = false;
+                }
+                
+                // Mark students as stuck if they've been in the same room too long
+                if (student.status === 'playing') {
+                    const [minutes] = student.time.split(':').map(Number);
+                    if (minutes > 15 && student.progress < 50) {
+                        student.status = 'stuck';
+                    }
+                }
+            });
+        }
+
+        // Real-time dashboard updates
+        function updateDashboardRealTime() {
+            setInterval(() => {
+                const teacherMode = document.getElementById('teacher-mode');
+                if (teacherMode && teacherMode.classList.contains('active')) {
+                    updateStudentStatus();
+                    renderStudentList();
+                    updateTeacherStats();
+                }
+            }, 5000); // Update every 5 seconds
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize student mode (don't start timer until name is entered)
+            updateTimerDisplay();
+            
+            // Focus on name input
+            const nameInput = document.getElementById('student-name-input');
+            if (nameInput) {
+                nameInput.focus();
+            }
+            
+            // Initialize teacher mode
+            renderStudentList();
+            updateTeacherStats();
+            updateDashboardRealTime();
+            
+            // Set default due date to next week
+            const dueDateInput = document.getElementById('due-date');
+            if (dueDateInput) {
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                dueDateInput.value = nextWeek.toISOString().slice(0, 16);
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9863a83e50e6e0b7',t:'MTc1OTA2Njg3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
